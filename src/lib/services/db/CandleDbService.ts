@@ -6,8 +6,10 @@ import { TYPES } from "../../core/types";
 import { LoggerService } from "../base/LoggerService";
 import CandleCacheService from "../cache/CandleCacheService";
 import { CandleInterval } from "backtest-kit";
+import { CC_CANDLE_EXCHANGE_NAME } from "../../../config/params";
 
-const EXCHANGE_NAME = "ccxt_binance";
+// ФОРК-ПРАВКА: конфигурируемо (см. params.ts), было захардкожено
+const EXCHANGE_NAME = CC_CANDLE_EXCHANGE_NAME;
 
 export class CandleDbService extends BaseCRUD(CandleModel) {
   readonly loggerService = inject<LoggerService>(TYPES.loggerService);
@@ -16,12 +18,13 @@ export class CandleDbService extends BaseCRUD(CandleModel) {
   public create = async (dto: ICandleDto): Promise<ICandleRow> => {
     this.loggerService.log("candleDbService create", { dto });
     const filter = {
+      // ФОРК-ПРАВКА: exchangeName в ключе upsert'а — иначе свечи разных бирж коллидируют
+      exchangeName: EXCHANGE_NAME,
       symbol: dto.symbol,
       interval: dto.interval,
       timestamp: dto.timestamp,
     };
     const insertOnly = {
-      exchangeName: EXCHANGE_NAME,
       open: dto.open,
       high: dto.high,
       low: dto.low,

@@ -52,7 +52,8 @@ const CandleSchema: Schema<CandleDocument> = new Schema(
   { timestamps: { createdAt: "createDate", updatedAt: "updatedDate" } }
 );
 
-CandleSchema.index({ symbol: 1, interval: 1, timestamp: 1 }, { unique: true });
+// ФОРК-ПРАВКА: exchangeName в уникальном индексе (мульти-биржа без коллизий)
+CandleSchema.index({ exchangeName: 1, symbol: 1, interval: 1, timestamp: 1 }, { unique: true });
 
 const CandleModel = mongoose.model<CandleDocument>("candle-items", CandleSchema);
 
