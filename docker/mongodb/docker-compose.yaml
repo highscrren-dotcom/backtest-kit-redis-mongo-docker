@@ -1,12 +1,17 @@
 version: '3.8'
 services:
   mongodb:
-    image: mongodb/mongodb-community-server:8.0.4-ubi8
+    image: mongodb/mongodb-community-server:8.0.15-ubi9
     container_name: mongodb
     ports:
       - '27017:27017'
     volumes:
       - ./mongo_data:/data/db
     restart: always
+    # ФОРК-ПРАВКА: на ядрах 7.x mongod 8.x (tcmalloc-google) сегфолтится через
+    # syscall rseq каждые ~30с — блокируем rseq (ENOSYS), tcmalloc падает на
+    # fallback-путь. Диагноз: paperhands/agent/notes/mongo-crashloop-fix.md
+    security_opt:
+      - seccomp=./seccomp-mongo-norseq.json
 volumes:
   mongo_data:
